@@ -2052,6 +2052,20 @@
             .video-titulo { font-size: 1.1rem; }
             .video-ojo { font-size: .62rem; letter-spacing: .2em; }
         }
+        /* Navidad: gorrito de Papa Noel sobre la S final del titulo grande */
+        .hero h1 .s-navidad { position: relative; display: inline-block; }
+        .hero h1 .s-navidad::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: -0.34em;
+            width: 0.95em;
+            height: 0.76em;
+            transform: translateX(-38%) rotate(16deg);
+            background: url('/assets/gorro-navidad.svg') no-repeat center / contain;
+            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .35));
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
@@ -2090,7 +2104,7 @@
     <section class="hero" id="inicio">
         <div class="hero-content" style="animation: fadeInUp 1s ease-out .5s both;">
             <p class="hero-pre-title">Estudio Jurídico</p>
-            <h1>García & Asociados</h1>
+            <h1>García & Asociado<span class="s-navidad">s</span></h1>
             <p class="tagline">Transformamos conflictos en soluciones con ética y visión estratégica</p>
             <p class="subtitle">
                 Estudio Jurídico especializado en Derecho de Familia, Accidentes de Tránsito y Derecho Civil con más de una década de experiencia defendiendo los derechos de nuestros clientes
@@ -2233,7 +2247,7 @@ Ha escrito diversos libros, entre ellos "La problemática del embarazo y el part
                     <ul>
                     <li><a href="/servicios/derecho-civil/" style="color:inherit;text-decoration:none;border-bottom:1px dotted rgba(212,175,55,.5);">Sucesiones</a></li>
                     <li><a href="/servicios/derecho-civil/" style="color:inherit;text-decoration:none;border-bottom:1px dotted rgba(212,175,55,.5);">Contratos</a></li>
-                    <li><a href="/servicios/derecho-civil/" style="color:inherit;text-decoration:none;border-bottom:1px dotted rgba(212,175,55,.5);">Testamentos</a></li>
+                    <li><a href="/servicios/derecho-civil/" style="color:inherit;text-decoration:none;border-bottom:1px dotted rgba(212,175,55,.5);">Testamentos</a></li>
                     <li><a href="/servicios/derecho-civil/" style="color:inherit;text-decoration:none;border-bottom:1px dotted rgba(212,175,55,.5);">Internaciones judiciales</a></li>
 
                     </ul>
@@ -2264,7 +2278,7 @@ Ha escrito diversos libros, entre ellos "La problemática del embarazo y el part
                 </div>
                 <h4>Licenciadas en Psicopedagogía</h4>
                 <p>Apoyo en procesos que involucran a niños y adolescentes.</p>
-            </div>
+            </div>
             <div class="team-member">
                 <div class="team-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><circle cx="12" cy="12" r="3"/></svg>
