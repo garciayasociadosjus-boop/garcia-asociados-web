@@ -2055,13 +2055,16 @@
         }
         /* Navidad: gorro de Papa Noel sobre la S final del titulo grande. Se ve hasta el 6 de enero
            a las 23:59 (hora de Argentina): la clase "navidad" la pone el script del <head> y despues
-           ya no, asi que el titulo vuelve solo a como estaba. */
-        .hero h1 .s-navidad { position: relative; display: inline-block; }
-        .navidad .hero h1 .s-navidad::after {
+           ya no, asi que el titulo vuelve solo a como estaba.
+           La S queda como texto comun del titulo: en el iPhone (Safari) una letra metida en su propia
+           caja no se dibuja, por el degradado recortado al texto. El gorro cuelga de una marca vacia
+           pegada despues de la S (left negativo = centro de la S). */
+        .hero h1 .gorro-navidad { position: relative; }
+        .navidad .hero h1 .gorro-navidad::after {
             content: '';
             position: absolute;
-            left: 50%;
-            top: 0.02em;
+            left: -0.26em;
+            top: 0.15em;
             width: 0.95em;
             aspect-ratio: 420 / 291;
             transform: translateX(-36%) rotate(6deg);
@@ -2107,7 +2110,7 @@
     <section class="hero" id="inicio">
         <div class="hero-content" style="animation: fadeInUp 1s ease-out .5s both;">
             <p class="hero-pre-title">Estudio Jurídico</p>
-            <h1>García & Asociado<span class="s-navidad">s</span></h1>
+            <h1>García & Asociados<span class="gorro-navidad" aria-hidden="true"></span></h1>
             <p class="tagline">Transformamos conflictos en soluciones con ética y visión estratégica</p>
             <p class="subtitle">
                 Estudio Jurídico especializado en Derecho de Familia, Accidentes de Tránsito y Derecho Civil con más de una década de experiencia defendiendo los derechos de nuestros clientes
