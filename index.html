@@ -3,6 +3,7 @@
 <!DOCTYPE html>
 <html lang="es-AR">
 <head>
+    <script>/* Navidad: gorro en el titulo hasta el 6/1 a las 23:59 (Argentina) */if(Date.now()<Date.parse('2027-01-07T00:00:00-03:00'))document.documentElement.classList.add('navidad')</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Estudio Jurídico García &amp; Asociados | Quilmes</title>
@@ -2052,18 +2053,20 @@
             .video-titulo { font-size: 1.1rem; }
             .video-ojo { font-size: .62rem; letter-spacing: .2em; }
         }
-        /* Navidad: gorrito de Papa Noel sobre la S final del titulo grande */
+        /* Navidad: gorro de Papa Noel sobre la S final del titulo grande. Se ve hasta el 6 de enero
+           a las 23:59 (hora de Argentina): la clase "navidad" la pone el script del <head> y despues
+           ya no, asi que el titulo vuelve solo a como estaba. */
         .hero h1 .s-navidad { position: relative; display: inline-block; }
-        .hero h1 .s-navidad::after {
+        .navidad .hero h1 .s-navidad::after {
             content: '';
             position: absolute;
             left: 50%;
-            top: -0.34em;
+            top: 0.02em;
             width: 0.95em;
-            height: 0.76em;
-            transform: translateX(-38%) rotate(16deg);
-            background: url('/assets/gorro-navidad.svg') no-repeat center / contain;
-            filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .35));
+            aspect-ratio: 420 / 291;
+            transform: translateX(-36%) rotate(6deg);
+            background: url('/assets/gorro-navidad.webp') no-repeat center / contain;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .4));
             pointer-events: none;
         }
     </style>
