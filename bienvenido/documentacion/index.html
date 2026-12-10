@@ -85,6 +85,8 @@ h2{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:1.45rem;
 .bloque > h3{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:1.15rem;
   margin-bottom:3px}
 .bloque > .nota{color:var(--ink-40);font-size:.79rem;margin-bottom:14px;line-height:1.45}
+.importante{background:#fbf6ea;border-left:3px solid var(--gold);border-radius:8px;padding:10px 12px;margin:4px 0 14px;font-size:.82rem;line-height:1.45;color:var(--ink)}
+.importante b{color:var(--gold-dark)}
 /* Chip para que se vea de un vistazo que ese bloque no frena el envio. */
 .opt{font-family:'DM Sans',sans-serif;font-size:.62rem;font-weight:600;letter-spacing:.08em;
   text-transform:uppercase;color:var(--gold-dark);border:1px solid var(--gold);border-radius:99px;
@@ -441,6 +443,12 @@ function armarPaso2() {
       '<div class="campos">' +
         campo('d_nombre', 'Nombre completo') +
         dosCampos(campo('d_dni', 'DNI', { num: 1 }), campo('d_cuil', 'CUIL / CUIT', { num: 1 })) +
+        // 10/12/2026: el celular de la otra parte sirve para notificarla por WhatsApp. No es
+        // obligatorio (muchos no lo tienen), pero se pide como dato importante.
+        '<div class="importante"><b>Importante: su celular.</b> Si tiene el número de WhatsApp de ' +
+          (materiaSel.id === 'alimentos' ? 'quien debe pagar la cuota' : 'la otra parte') +
+          ', escríbalo: con él podemos notificarlo mucho más rápido. Si no lo tiene, déjelo en blanco y seguimos igual.</div>' +
+        campo('d_tel', 'Celular / WhatsApp de ' + (materiaSel.id === 'alimentos' ? 'quien debe pagar' : 'la otra parte'), { tipo: 'tel', ph: 'Ej: 11 2345-6789' }) +
         domicilio('d', true) +
       '</div></div>';
   }
@@ -1070,7 +1078,7 @@ function armarResumen() {
   h += li('Nombre', val('c_nombre')) + li('DNI', val('c_dni')) + li('CUIL', val('c_cuil'));
   h += li('Teléfono', val('c_tel')) + li('Mail', val('c_mail'));
   h += li('Domicilio', [val('c_calle'), val('c_numero'), val('c_localidad'), val('c_partido'), val('c_provincia')].filter(Boolean).join(', '));
-  if (val('d_nombre')) h += '<div style="margin-top:9px;font-weight:600">' + materiaSel.otraParte + '</div>' + li('Nombre', val('d_nombre')) + li('DNI', val('d_dni'));
+  if (val('d_nombre')) h += '<div style="margin-top:9px;font-weight:600">' + materiaSel.otraParte + '</div>' + li('Nombre', val('d_nombre')) + li('DNI', val('d_dni')) + li('Celular', val('d_tel'));
   if (val('e_nombre')) h += '<div style="margin-top:9px;font-weight:600">Empleador</div>' + li('Razón social', val('e_nombre'));
   const _exp = (document.querySelector('input[name=tieneExpediente]:checked') || {}).value;
   if (_exp) h += '<div style="margin-top:9px;font-weight:600">Causa</div>' +
@@ -1195,7 +1203,7 @@ async function enviar() {
       telefono: val('c_tel'), mail: val('c_mail'),
       domicilio: { calle: val('c_calle'), numero: val('c_numero'), localidad: val('c_localidad'),
         partido: val('c_partido'), provincia: val('c_provincia') } },
-    otraParte: { nombre: val('d_nombre'), dni: val('d_dni'), cuil: val('d_cuil'),
+    otraParte: { nombre: val('d_nombre'), dni: val('d_dni'), cuil: val('d_cuil'), telefono: val('d_tel'),
       tipo: (document.querySelector('input[name=tipoDemandado]:checked') || {}).value || '',
       domicilio: { calle: val('d_calle'), numero: val('d_numero'), entreCalles: val('d_entre'),
         localidad: val('d_localidad'), partido: val('d_partido'), provincia: val('d_provincia') } },
