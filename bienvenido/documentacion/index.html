@@ -310,6 +310,8 @@ const MATERIAS = [
     bloques:['hijos'] },
   { id:'cuidado',     nom:'Cuidado personal de hijos',  otraParte:'Datos de la otra parte',
     bloques:['hijos'] },
+  { id:'restitucion', nom:'Restitución de hijos',       otraParte:'Datos de quien se llevó a los chicos',
+    bloques:['restitucion','hijos'] },
   { id:'nombre',      nom:'Cambio de nombre',           otraParte:'',
     bloques:['cambioNombre'] },
   { id:'filiacion',   nom:'Filiación',                  otraParte:'Datos del demandado',
@@ -554,6 +556,27 @@ function armarPaso2() {
         '</div>';
     }
     h += '</div>';
+  }
+
+  // ── Restitución de hijos (11/12/2026) ──
+  // Quién se los llevó ya está arriba (nombre, DNI, celular, domicilio): acá va qué es de
+  // los chicos esa persona y lo que pasó. Los títulos y etiquetas los lee el robot.
+  if (B.includes('restitucion')) {
+    h += '<div class="bloque" id="bloqueRestitucion"><h3>Qué pasó</h3>' +
+      '<div class="nota">¿Qué es de los chicos la persona que se los llevó?</div>' +
+      radios('r_parentesco', [['padre', 'El padre'], ['madre', 'La madre'], ['abuelo', 'Un abuelo o abuela'],
+                              ['tio', 'Un tío o tía'], ['otro', 'Otra persona']]) +
+      '<div class="campos" style="margin-top:12px">' +
+        campo('r_parentesco_otro', 'Si es otra persona: qué relación tiene con los chicos', { ph: 'Ej: pareja de la madre, padrino' }) +
+        dosCampos(campo('r_fecha', 'Cuándo se los llevó', { tipo: 'date' }),
+                  campo('r_donde', 'Dónde cree que están ahora', { ph: 'Si no es el domicilio de arriba' })) +
+      '</div>' +
+      '<div class="nota" style="margin-top:14px">¿Hizo alguna denuncia?</div>' +
+      radios('r_denuncia', [['si', 'Sí, hice la denuncia'], ['no', 'No, todavía no']]) +
+      '<div class="fotos una" style="margin-top:12px">' + fotoDoc('denuncia', 'Denuncia policial o fiscalía', 'si la tiene') + '</div>' +
+      '<div class="campos"><div><label>Contanos brevemente qué pasó</label>' +
+        '<textarea id="r_relato" placeholder="Cómo y cuándo se llevó a los chicos, con quién vivían hasta ese momento, si sabe dónde están y si pudo hablar con ellos."></textarea></div></div>' +
+      '</div>';
   }
 
   // ── Hijos ──
@@ -1046,23 +1069,33 @@ function revisar() {
     if (bl) bl.classList.add('falta');
   }
 
+  // Restitución: quién se los llevó y qué pasó lo sabe siempre, y sin eso no se puede pedir nada.
+  let faltaRestitucion = false;
+  if (materiaSel.id === 'restitucion') {
+    const bl = document.getElementById('bloqueRestitucion');
+    faltaRestitucion = !document.querySelector('input[name=r_parentesco]:checked') || !val('r_relato');
+    if (bl) bl.classList.toggle('falta', faltaRestitucion);
+  }
+
   // Para siniestros el mail no es opcional: por ahi va la carta de patrocinio.
   if (materiaSel.id === 'siniestro' && !val('c_mail')) {
     faltan.push('su mail');
     const el = document.getElementById('c_mail'); if (el) el.classList.add('falta');
   }
   const err = document.getElementById('errorPaso2');
-  if (faltan.length || faltaExpediente) {
+  if (faltan.length || faltaExpediente || faltaRestitucion) {
     // Dos avisos distintos, porque son dos cosas distintas: los datos de contacto
     // son para poder llamarlo; lo del expediente es para saber qué caso es.
     const partes = [];
     if (faltan.length) partes.push('Nos falta ' + faltan.join(', ') + ' para poder contactarlo.');
     if (faltaExpediente) partes.push((faltan.length ? 'Y necesitamos' : 'Necesitamos')
                                      + ' saber si ya hay un expediente iniciado.');
+    if (faltaRestitucion) partes.push('Contanos qué es de los chicos la persona que se los llevó y, en pocas palabras, qué pasó.');
     err.textContent = partes.join(' ');
     err.style.display = 'block';
     // Al bloque que falta, no al principio: si lo mando arriba, no ve cuál era.
-    const bl = faltaExpediente && !faltan.length ? document.getElementById('bloqueExpediente') : null;
+    const bl = faltan.length ? null : faltaExpediente ? document.getElementById('bloqueExpediente')
+             : faltaRestitucion ? document.getElementById('bloqueRestitucion') : null;
     if (bl) bl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     else window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
@@ -1079,6 +1112,8 @@ function armarResumen() {
   h += li('Teléfono', val('c_tel')) + li('Mail', val('c_mail'));
   h += li('Domicilio', [val('c_calle'), val('c_numero'), val('c_localidad'), val('c_partido'), val('c_provincia')].filter(Boolean).join(', '));
   if (val('d_nombre')) h += '<div style="margin-top:9px;font-weight:600">' + materiaSel.otraParte + '</div>' + li('Nombre', val('d_nombre')) + li('DNI', val('d_dni')) + li('Celular', val('d_tel'));
+  if (materiaSel.id === 'restitucion') h += li('Qué es de los chicos', [radTxt('r_parentesco'), val('r_parentesco_otro')].filter(Boolean).join(': ')) +
+    li('Cuándo se los llevó', val('r_fecha'));
   if (val('e_nombre')) h += '<div style="margin-top:9px;font-weight:600">Empleador</div>' + li('Razón social', val('e_nombre'));
   const _exp = (document.querySelector('input[name=tieneExpediente]:checked') || {}).value;
   if (_exp) h += '<div style="margin-top:9px;font-weight:600">Causa</div>' +
@@ -1246,11 +1281,16 @@ async function enviar() {
   // así sumar una pregunta nueva no obliga a tocar el script. Los títulos y las
   // etiquetas son los que lee la planilla jurídica: no cambiarlos sin cambiar allá.
   datos.secciones = [];
+  const sec = function (titulo, pares) {
+    const l = pares.filter(function (x) { return x[1]; });
+    if (l.length) datos.secciones.push({ titulo: titulo, lineas: l });
+  };
+  if (materiaSel.id === 'restitucion') {
+    sec('RESTITUCIÓN', [['Parentesco', [radTxt('r_parentesco'), val('r_parentesco_otro')].filter(Boolean).join(': ')],
+                        ['Fecha en que se los llevó', val('r_fecha')], ['Dónde están', val('r_donde')],
+                        ['Denuncia', radTxt('r_denuncia')], ['Relato', val('r_relato')]]);
+  }
   if (materiaSel.id === 'alimentos') {
-    const sec = function (titulo, pares) {
-      const l = pares.filter(function (x) { return x[1]; });
-      if (l.length) datos.secciones.push({ titulo: titulo, lineas: l });
-    };
     sec('RELACIÓN', [['Tipo', radTxt('a_rel_tipo')], ['Desde', val('a_rel_desde')], ['Hasta', val('a_rel_hasta')],
                      ['Cómo fue la separación', val('a_rel_como')], ['Acuerdo previo', radTxt('a_rel_acuerdo')],
                      ['Cuidado de los hijos', radTxt('a_cuidado')]]);
